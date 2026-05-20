@@ -1,0 +1,6 @@
+# Labeled replacement fragment SMILES followed by an optional name.
+[4*]C1CCCCC1 cyclohexyl
+[5*]N1CCN(C)CC1 methylpiperazinyl
+[14*]c1ncc([16*])s1 thiazole_diyl
+[14*]c1cnc([16*])cn1 pyrimidine_diyl
+[16*]c1ccc(-c2ccccc2)cc1 biphenyl

@@ -1,0 +1,6 @@
+# Full molecule SMILES followed by an optional name. These are BRICS-fragmented
+# to build a project-specific replacement library.
+CCOc1ccc(Cl)cc1C(=O)O chloro_ethoxy_benzoic_acid
+CCSc1ccc(F)cc1C(=O)N1CCOCC1 thioether_morpholine_amide
+CCN(C)c1n[nH]cc1Nc1ncc2c(n1)N(C3CCCCC3)C(=O)C21CC1 aminopyrazole_core
+COc1ccc(Nc2ncc3c(n2)N(C2CCOCC2)C(=O)C32CC2)cc1 anisidine_core

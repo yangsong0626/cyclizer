@@ -1,145 +1,107 @@
-# Cyclizer
+# MedChem Design Skills
 
-Generate simple cyclized products from one input SMILES and write them to
-`cyclized.sdf`.
+> Modular RDKit **medicinal chemistry molecular design & structural ideation** toolkit and ready-to-use **AI Agent Skills** (formerly `cyclizer`).
 
-The repo also includes `bioisosteres.py`, which enumerates common
-bioisosteric replacements from one input SMILES and writes them to
-`bioisosteres.sdf`.
+Generate chemically valid, metadata-rich `.sdf` and `.csv` analog libraries from any input SMILES — covering **bioisosteres, N-walk / F-walk / Magic Methyl scans, intramolecular cyclization, BRICS fragment hopping, ring morphing, linker design, and deconstruction/growing** — cleanly decoupled from downstream ADMET, docking, FEP, or visual triage (e.g., [Chemva](https://github.com/yangsong0626/chemva)).
 
-`fragment_replace.py` fragments an input molecule with BRICS bonds, swaps one
-fragment at a time with similarly sized common medicinal chemistry fragments,
-reconnects the original fragment graph, and writes the resulting analogs to
-`results/fragment_replacements.sdf`.
+---
 
-## Install
+## Included Skills & RDKit Engines (8)
+
+| Skill (`.agents/skills/`) | CLI Script (`scripts/`) | Structural Ideation Capabilities |
+|---|---|---|
+| **`medchem-bioisostere`** | `scripts/bioisosteres.py` | **36 bidirectional pairs (72 rules)** across `halogen`, `acid` (tetrazole, acylsulfonamide, oxadiazolone, hydroxamic acid), `amide` (reverse amide, 1,2,3-triazole, 1,2,4-oxadiazole, sulfonamide, oxetane, CF₂), `linker`, `aryl`, and `flatland` (para-Ph↔1,3-BCP, tBu↔BCP, piperidine↔morpholine, cHex↔THP) |
+| **`medchem-atom-walk`** | `scripts/atom_walk.py` | **N-walk** (single & diazine depth-2 aza-scan), **F-walk** (fluorine scan), **gem-F-walk** (`CH2→CF2`), **Magic Methyl walk**, general **R-group substituent walk**, and **saturated ring heteroatom walk** (`CH2→O/NH/S/C=O`) |
+| **`medchem-cyclization`** | `scripts/cyclize.py` | Intramolecular cyclization & conformational locking: 3–7 membered direct ring closures, C/O/N bridges, and ortho-fused aromatic rings |
+| **`medchem-fragment-hopping`** | `scripts/fragment_replace.py` | BRICS single-fragment replacement & scaffold hopping, size-grouped seed library (95+ fragments), aromatic label family (`14`↔`16`), external libraries, and `--mine-fragments-from` SMILES mining |
+| **`medchem-ring-morph`** | `scripts/ring_morph.py` | Ring expansion/contraction (4–7 membered), Escape-from-Flatland saturation/dearomatization, ring opening (de-cyclization), spiro (`cPr`/`oxetane`/`azetidine`) & bridged bicyclic (`[2.2.1]`/`[2.2.2]`) morphing |
+| **`medchem-linker-design`** | `scripts/linker_design.py` | Automatic inter-ring linker detection, homologation (`±1 CH2`), heteroatom swaps (`CH2/O/NH/NMe/S/CO/CF2`), amide/ester/sulfonamide inversion, and rigidification (`alkyne`, `trans-alkene`, `1,2-cPr`, `1,3-cBu`, `1,4-piperazine`) |
+| **`medchem-deconstruct`** | `scripts/deconstruct.py` | Molecular pruning (matched-pair deletion / minimal pharmacophore mapping) and curated fragment growing vectors |
+| **`medchem-design`** | `scripts/combine_designs.py` | Design strategist coordinator: routes high-level drug-design objectives to the right skills and merges all SDFs into one canonical-deduplicated `.sdf` + `.csv` for downstream triage |
+
+Every output record is annotated with transformation rationale and lightweight physicochemical descriptors (`MW`, `cLogP`, `TPSA`, `HBD`, `HBA`, `RotB`, `Fsp3`, `QED`).
+
+---
+
+## Quick Start
+
+### 1. Install dependencies
 
 ```bash
 python3 -m pip install -r requirements.txt
 ```
 
-## Run
+### 2. Use as AI Agent Skills
+
+This repository ships ready-to-discover skills under `.agents/skills/` (compatible with **Google Antigravity** and any agent supporting `SKILL.md` workspace discovery):
+
+- **Workspace mode**: Clone this repo and open it in your agent IDE — all 8 `medchem-*` skills are auto-discovered.
+- **Global Antigravity plugin**: Copy `plugin.json`, `scripts/`, and `.agents/skills/` (as `skills/`) into `~/.gemini/config/plugins/medchem-design/`.
+
+Example prompts once loaded:
+- *"Run an N-walk (depth 1) and aromatic F-walk on `Cc1ccc(NC(=O)c2ccccc2)cc1` and summarize the cLogP deltas."*
+- *"Generate carboxylic acid and 3D Escape-from-Flatland bioisosteres for `CCOc1ccc(Cl)cc1C(=O)O`."*
+- *"Hop the scaffold of this lead using BRICS fragments mined from `examples/mining_molecules.smi` and merge with ring-morph ideas for triage."*
+
+### 3. Use directly from the CLI
 
 ```bash
-python3 cyclize.py 'CCCCC'
+# N-walk + F-walk + Magic Methyl scan
+python3 scripts/atom_walk.py 'Cc1ccc(NC(=O)c2ccccc2)cc1' \
+  --mode n-walk,f-walk,methyl-walk --scope aromatic \
+  -o results/walks.sdf --csv results/walks.csv
+
+# Classical & modern bioisosteres (filter by category or run all)
+python3 scripts/bioisosteres.py 'CCOc1ccc(Cl)cc1C(=O)O' \
+  --category acid,halogen,flatland \
+  -o results/bioisosteres.sdf --csv results/bioisosteres.csv
+
+# Intramolecular cyclization (5- and 6-membered C/O bridges)
+python3 scripts/cyclize.py 'CCOc1ccc(Cl)cc1NC(=O)C' \
+  --linker-atom C,O --min-ring-size 5 --max-ring-size 6 \
+  -o results/cyclized.sdf --csv results/cyclized.csv
+
+# BRICS fragment replacement (+ project SMILES mining)
+python3 scripts/fragment_replace.py 'CCOc1ccc(Cl)cc1C(=O)Nc1ccccc1' \
+  --mine-fragments-from examples/mining_molecules.smi \
+  --size-tolerance 2 \
+  -o results/fragment_hops.sdf --csv results/fragment_hops.csv
+
+# Ring morphing (expand, contract, saturate, open, spiro, bridge)
+python3 scripts/ring_morph.py 'O=C(Nc1ccccc1)N1CCCCC1' --mode all \
+  -o results/ring_morph.sdf --csv results/ring_morph.csv
+
+# Linker homologation, swap, inversion & rigidification
+python3 scripts/linker_design.py 'c1ccccc1CCOc2ccc(Cl)cc2' --mode all \
+  -o results/linker_ideas.sdf --csv results/linker_ideas.csv
+
+# Pruning (minimal pharmacophore) & fragment growing
+python3 scripts/deconstruct.py 'CCOc1ccc(Cl)cc1C(=O)Nc1ccc(C)cc1' --mode prune \
+  -o results/pruned.sdf --csv results/pruned.csv
+
+# Merge & deduplicate multiple design runs into one triage-ready SDF + CSV
+python3 scripts/combine_designs.py results/*.sdf \
+  -o results/all_designs.sdf --csv results/all_designs.csv
 ```
 
-Generate bioisosteric analogs:
+> **Backward compatibility**: Top-level `cyclize.py`, `bioisosteres.py`, and `fragment_replace.py` remain available and delegate directly to `scripts/`.
 
-```bash
-python3 bioisosteres.py 'CCOc1ccc(Cl)cc1C(=O)O'
+---
+
+## Repository Layout
+
+```text
+.agents/skills/          Portable SKILL.md definitions for all 8 medchem design skills
+scripts/                 Modular RDKit ideation engines + shared _chem_io.py & combine_designs.py
+examples/                Sample external fragment & BRICS mining SMILES files
+plugin.json              Antigravity plugin manifest
+cyclize.py               Backward-compatible wrapper -> scripts/cyclize.py
+bioisosteres.py          Backward-compatible wrapper -> scripts/bioisosteres.py
+fragment_replace.py      Backward-compatible wrapper -> scripts/fragment_replace.py
+requirements.txt         Python dependency (rdkit)
+LICENSE                  MIT License
 ```
 
-Generate fragment-replacement analogs:
+## License
 
-```bash
-python3 fragment_replace.py 'CCOc1ccc(Cl)cc1C(=O)O'
-```
-
-Use `-o` to choose another output file:
-
-```bash
-python3 cyclize.py 'c1ccccc1' -o benzene_cyclized.sdf
-python3 bioisosteres.py 'CC(=O)O' -o acid_bioisosteres.sdf
-python3 fragment_replace.py 'CCOc1ccc(Cl)cc1C(=O)O' -o results/analogs.sdf
-```
-
-List the available bioisostere pairs:
-
-```bash
-python3 bioisosteres.py --list-rules
-```
-
-List the size-grouped common fragment hashtable:
-
-```bash
-python3 fragment_replace.py --list-fragments
-```
-
-## Rules Implemented
-
-- Candidate atoms are atoms with at least one implicit hydrogen, so an added
-  single bond can replace that hydrogen.
-- Graph distance is the number of atoms between the endpoint atoms on the
-  shortest path.
-- Pairs whose internal shortest path contains more than two aromatic atoms are
-  skipped.
-- If both endpoints are aromatic and have distance `0`, the script adds 3- and
-  4-carbon bridges to form nominal 5- and 6-member rings.
-- If at least one endpoint is not aromatic and distance is from `1` to `7`, the
-  script adds a direct bond and saves the product.
-- For those non-both-aromatic pairs, the script also adds carbon bridges of up
-  to `7 - distance` atoms, while keeping the nominal generated ring size between
-  3 and 7.
-
-Each SDF record includes product metadata: rule, atom pair, graph internal atom
-count, added atom count, and nominal ring size.
-
-## Bioisosteres Implemented
-
-The bioisostere script stores the replacement pairs in the `BIOISOSTERE_PAIRS`
-dictionary and applies each pair in both directions.
-
-- Fluoro/chloro
-- Chloro/bromo
-- Hydroxyl/thiol
-- Ether/thioether
-- Carboxylic acid/tetrazole
-- Ester/secondary amide
-- Tertiary amide/tertiary sulfonamide
-- Phenyl/4-pyridyl
-- Isopropyl/cyclopropyl
-
-Each SDF record includes product metadata: bioisostere pair, replacement rule,
-source fragment, target fragment, and reaction SMARTS.
-
-## Fragment Replacements
-
-The fragment-replacement script stores common medicinal chemistry fragments in
-the `COMMON_FRAGMENTS_BY_SIZE` hashtable, where each key is a fragment heavy
-atom count and each value is a list of fragments of that size. Replacements are
-filtered to fragments with the same BRICS attachment labels and a similar size.
-BRICS aromatic labels `14` and `16` are also treated as a compatible attachment
-family so heteroaryl linkers can be exchanged with aryl or related heteroaryl
-fragments.
-
-- Input SMILES is converted to an RDKit molecule.
-- The molecule is fragmented at BRICS bonds.
-- Each fragment is replaced once with compatible fragments from the size-grouped
-  hashtable.
-- The unchanged original fragments and the replacement fragment are reconnected
-  through the original BRICS bond graph.
-- Valid, unique products are written to SDF.
-
-Useful options:
-
-```bash
-python3 fragment_replace.py 'CCOc1ccc(Cl)cc1C(=O)O' --size-tolerance 2
-python3 fragment_replace.py 'CCOc1ccc(Cl)cc1C(=O)O' --max-replacements-per-fragment 10
-```
-
-The built-in fragment table is only a seed library. To make the search larger
-and more project-specific, add external fragments or mine BRICS fragments from a
-SMILES collection:
-
-```bash
-python3 fragment_replace.py 'CCOc1ccc(Cl)cc1C(=O)O' \
-  --fragment-library my_fragments.smi
-
-python3 fragment_replace.py 'CCOc1ccc(Cl)cc1C(=O)O' \
-  --mine-fragments-from chembl_subset.smi \
-  --min-mined-frequency 3 \
-  --max-library-fragment-size 30
-```
-
-`--fragment-library` expects labeled replacement fragment SMILES such as
-`[16*]c1ccccc1 phenyl`. `--mine-fragments-from` expects ordinary molecule
-SMILES; the script fragments those molecules with BRICS and merges the mined
-fragments into the same size-grouped hashtable. Both options can be repeated.
-Use `--list-fragments` with those options to inspect the merged library. See
-`examples/extra_fragments.smi` and `examples/mining_molecules.smi` for small
-format examples.
-
-Each SDF record includes product metadata: original SMILES, replaced fragment
-index, source fragment, replacement fragment, replacement name, fragment sizes,
-and BRICS attachment labels.
+MIT License — see [LICENSE](LICENSE).

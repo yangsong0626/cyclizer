@@ -1,0 +1,16 @@
+{
+  "name": "medchem-design",
+  "displayName": "MedChem Design Skills",
+  "description": "Medicinal chemistry molecular design and structural ideation skills powered by RDKit: bioisosteres, N-walk/F-walk/magic-methyl scans, intramolecular cyclization, BRICS fragment hopping, ring morphing, linker design, and deconstruction/growing.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Song Yang",
+    "url": "https://github.com/yangsong0626"
+  },
+  "repository": "https://github.com/yangsong0626/medchem-design-skills",
+  "suggestedPrompts": [
+    "Run an N-walk and F-walk on CCOc1ccc(Cl)cc1C(=O)O and summarize the analogs",
+    "Generate bioisosteres and BRICS fragment hops for this lead SMILES to improve IP novelty",
+    "Design rigidified, higher-Fsp3 analogs using cyclization, ring morphing, and linker rigidification"
+  ]
+}

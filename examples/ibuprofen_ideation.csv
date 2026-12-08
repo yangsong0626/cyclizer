@@ -1,0 +1,20 @@
+smiles,parent_smiles,design_skills,transformations,MW,cLogP,TPSA,HBD,HBA,RotB,Fsp3,QED
+CC(C)Cc1ccc(C(C)c2nn[nH]n2)cc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-bioisostere,replacement=carboxylic_acid_to_tetrazole,230.31,2.55,54.46,1,3,4,0.462,0.878
+CC(C)Cc1ccc(C(C)C(=O)NS(C)(=O)=O)cc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-bioisostere,replacement=carboxylic_acid_to_methyl_acylsulfonamide,283.39,2.06,63.24,1,3,5,0.500,0.899
+CC(C)Cc1ccc(C(C)c2noc(=O)[nH]2)cc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-bioisostere,replacement=carboxylic_acid_to_oxadiazolone,246.31,2.71,58.89,1,3,4,0.429,0.902
+CC(C)Cc1ccc(C(C)C(=O)NO)cc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-bioisostere,replacement=carboxylic_acid_to_hydroxamic_acid,221.30,2.49,49.33,2,2,4,0.462,0.606
+CC(C(=O)O)c1ccc(C(F)(F)C(C)C)cc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-bioisostere,replacement=acyclic_methylene_to_acyclic_gem_difluoro,242.26,3.62,37.30,1,1,4,0.462,0.875
+CC(C(=O)O)c1ccc(CC2CC2)cc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-bioisostere,replacement=isopropyl_to_cyclopropyl,204.27,2.83,37.30,1,1,4,0.462,0.818
+CC(C)CC12CC(C(C)C(=O)O)(C1)C2,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-bioisostere,replacement=para_phenylene_to_1_3_bcp_linker,196.29,2.92,37.30,1,1,4,0.917,0.750
+CC(C)Cc1ccc(C(C)C(=O)O)cn1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-atom-walk,mutation=cH->n (x1),207.27,2.47,50.19,1,2,4,0.500,0.825
+CC(C)Cc1ccc(C(C)C(=O)O)nc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-atom-walk,mutation=cH->n (x1),207.27,2.47,50.19,1,2,4,0.500,0.825
+CC(C)Cc1ccc(C(C)C(=O)O)cc1F,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-atom-walk,mutation=ArC-H->F,224.27,3.21,37.30,1,1,4,0.462,0.852
+CC(C)Cc1ccc(C(C)C(=O)O)c(F)c1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-atom-walk,mutation=ArC-H->F,224.27,3.21,37.30,1,1,4,0.462,0.852
+CC(C)CC1CCC(C(C)C(=O)O)CC1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-ring-morph,transformation=para_phenylene_to_1_4_cyclohexylene,212.33,3.56,37.30,1,1,4,0.923,0.773
+CCCc1ccc(C(C)C(=O)O)cc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-deconstruct,action=prune_terminal_atom,192.26,2.83,37.30,1,1,4,0.417,0.796
+CC(C)Cc1ccc(CC(=O)O)cc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-deconstruct,action=prune_terminal_atom,192.26,2.51,37.30,1,1,4,0.417,0.795
+CC(C)Cc1ccc(C(C)C=O)cc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-deconstruct,action=prune_terminal_atom,190.29,3.19,17.07,0,1,4,0.462,0.666
+Cc1ccc(C(C)C(=O)O)cc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-deconstruct,action=prune_group,164.20,2.18,37.30,1,1,2,0.300,0.727
+CC(C(=O)O)c1ccccc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-deconstruct,action=prune_group,150.18,1.87,37.30,1,1,2,0.222,0.698
+CC(C)Cc1ccccc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-deconstruct,action=prune_group,134.22,2.89,0.00,0,0,2,0.400,0.583
+CCc1ccc(CC(C)C)cc1,CC(C)Cc1ccc(C(C)C(=O)O)cc1,medchem-deconstruct,action=prune_group,162.28,3.45,0.00,0,0,3,0.500,0.638
